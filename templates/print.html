@@ -9,6 +9,23 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='fonts/fonts.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<script src="https://paddle.com"></script>
+<script>
+  Paddle.Initialize({
+    token: "live_b299474a272ebc712e4f9449557",
+    eventCallback: function(data) {
+      if (data.name === "checkout.completed") {
+        fetch("/api/paddle-upgrade", { method: "POST" }).then(() => window.location.reload());
+      }
+    }
+  });
+  function openPaddleCheckout(email) {
+    Paddle.Checkout.open({
+      items: [{ priceId: "pri_01mak6t6d80m6x4p81a4ebf6ad", quantity: 1 }],
+      customer: email ? { email: email } : undefined
+    });
+  }
+</script>
 </head>
 <body class="print-body" data-page="print" data-auto-print="{{ '1' if auto_print else '0' }}">
   <div class="print-toolbar no-print">
