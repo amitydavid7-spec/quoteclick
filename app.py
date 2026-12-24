@@ -258,7 +258,7 @@ def welcome():
 @app.before_request
 def public_home_for_guests():
     if request.path == "/" and not session.get("user_id"):
-        return welcome()
+        return render_template('landing.html')
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
