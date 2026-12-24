@@ -241,6 +241,14 @@ def paddle_upgrade():
         db.commit()
     return {"ok": True}
 
+
+@app.route("/terms")
+def terms(): return "<h1>Terms of Service</h1><p>QuoteClick SaaS ($14/mo) operated by Amitay David. Contact: amitydavid7@gmail.com</p>"
+@app.route("/privacy")
+def privacy(): return "<h1>Privacy Policy</h1><p>We respect your privacy. Payments by Paddle. Contact: amitydavid7@gmail.com</p>"
+@app.route("/refund")
+def refund(): return "<h1>Refund Policy</h1><p>14-day full refund policy. Contact: amitydavid7@gmail.com</p>"
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
     app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
