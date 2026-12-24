@@ -249,6 +249,11 @@ def privacy(): return "<h1>Privacy Policy</h1><p>We respect your privacy. Paymen
 @app.route("/refund")
 def refund(): return "<h1>Refund Policy</h1><p>14-day full refund policy. Contact: amitydavid7@gmail.com</p>"
 
+
+@app.route("/welcome")
+def welcome():
+    return """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuoteClick - Instant Business Price Quotes & Digital Signatures</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.6}.btn{display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:12px}.card{border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin:24px 0;background:#f8fafc}</style></head><body><h1>QuoteClick (הצעה בקליק)</h1><p>Create professional business price quotes with automatic VAT calculation, digital client signatures, and instant PDF/WhatsApp export in 15 seconds.</p><a href="/login" class="btn">Get Started Free / התחל בחינם</a><div class="card" id="pricing"><h2>Simple Transparent Pricing</h2><p><strong>Free Plan:</strong> $0 — First 2 price quotes completely free.</p><p><strong>Pro Plan:</strong> $14 / month (49 ILS) — Unlimited price quotes, custom branding, and digital signatures.</p></div><footer style="margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0;font-size:14px;color:#64748b"><p>Operated by Amitai David | Contact: <a href="mailto:amitydavid7@gmail.com">amitydavid7@gmail.com</a></p><p><a href="/terms">Terms of Service</a> | <a href="/privacy">Privacy Policy</a> | <a href="/refund">Refund Policy</a></p></footer></body></html>"""
+
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
     app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
