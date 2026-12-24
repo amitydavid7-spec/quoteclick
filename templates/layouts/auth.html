@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/brand.html" import brand_logo %}
+
+{% block body_class %}auth-body{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+  <aside class="auth-visual">
+    <div class="auth-visual-top">
+      {{ brand_logo('dark', url_for('main.landing'), 40) }}
+      <a class="auth-back" href="{{ url_for('main.landing') }}">חזרה לדף הבית {{ icon('arrow-left', 15) }}</a>
+    </div>
+    <div class="auth-visual-copy">
+      <span class="eyebrow eyebrow-light">{% block visual_eyebrow %}הצעה בקליק{% endblock %}</span>
+      <h2>{% block visual_title %}ההצעה הבאה שלכם כבר נראית טוב יותר.{% endblock %}</h2>
+      <p>{% block visual_text %}כתבו מה אתם מציעים, והמערכת תבנה הצעת מחיר מעוצבת עם תנאים מקצועיים, מע״מ מחושב, חתימה דיגיטלית ושליחה בוואטסאפ.{% endblock %}</p>
+    </div>
+    <ul class="auth-benefits">
+      <li>{{ icon('check-circle', 19) }} <span><strong>2 הצעות מחיר חינם</strong> בכל חשבון חדש</span></li>
+      <li>{{ icon('check-circle', 19) }} <span><strong>ניסוח אוטומטי</strong> של תנאי תשלום ואחריות</span></li>
+      <li>{{ icon('check-circle', 19) }} <span><strong>חתימה דיגיטלית</strong> ישירות מהטלפון של הלקוח</span></li>
+      <li>{{ icon('check-circle', 19) }} <span><strong>Pro ב-49 ₪ לחודש</strong> כשרוצים הצעות ללא הגבלה</span></li>
+    </ul>
+    <div class="auth-mini-doc" aria-hidden="true">
+      <div class="amd-head">
+        <div><span class="amd-kicker">הצעת מחיר</span><strong>שיפוץ חדר אמבטיה</strong></div>
+        <span class="amd-total">₪14,750</span>
+      </div>
+      <div class="amd-bars"><span></span><span></span><span></span></div>
+      <div class="amd-foot"><span class="amd-status">{{ icon('check', 13) }} נחתמה דיגיטלית</span><span>כולל מע״מ 18%</span></div>
+    </div>
+    <p class="auth-visual-foot">כלי אחד פשוט. הצעות שנראות כמו של חברה גדולה.</p>
+  </aside>
+
+  <main class="auth-panel" id="mainContent">
+    <div class="auth-mobile-brand">
+      {{ brand_logo('light', url_for('main.landing'), 36) }}
+    </div>
+    <div class="auth-card">
+      {% block auth_content %}{% endblock %}
+    </div>
+    <p class="auth-copyright">© {{ current_year }} הצעה בקליק · <a href="{{ url_for('main.terms') }}">תנאי שימוש</a> · <a href="{{ url_for('main.privacy') }}">מדיניות פרטיות</a></p>
+  </main>
+</div>
+{% endblock %}

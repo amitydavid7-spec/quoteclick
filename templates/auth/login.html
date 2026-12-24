@@ -1,0 +1,45 @@
+{% extends "layouts/auth.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}התחברות{% endblock %}
+{% block page_id %}login{% endblock %}
+{% block visual_eyebrow %}ברוכים השבים{% endblock %}
+{% block visual_title %}ההצעות שלכם מחכות לכם בפנים.{% endblock %}
+{% block visual_text %}התחברו כדי להמשיך מהמקום שבו עצרתם — ליצור הצעה חדשה, לשלוח ללקוח או לראות מי חתם.{% endblock %}
+
+{% block auth_content %}
+<span class="eyebrow">ברוכים חוזרים</span>
+<h1>מתחברים לחשבון</h1>
+<p class="auth-sub">ההצעות, הלקוחות והחתימות שלכם מחכים כאן.</p>
+
+{% if error %}
+  <div class="form-alert" role="alert">{{ icon('alert', 18) }}<span>{{ error }}</span></div>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.login') }}" class="auth-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next }}">
+
+  <div class="field">
+    <label for="email">כתובת אימייל</label>
+    <div class="input-icon">
+      {{ icon('mail', 18) }}
+      <input type="email" id="email" name="email" value="{{ email }}" placeholder="name@business.co.il" autocomplete="email" inputmode="email" dir="ltr" required autofocus>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="password">סיסמה</label>
+    <div class="input-icon input-icon-action">
+      {{ icon('lock', 18) }}
+      <input type="password" id="password" name="password" placeholder="הסיסמה שלכם" autocomplete="current-password" required>
+      <button type="button" class="password-toggle" data-toggle-password data-target="password" aria-label="הצגת הסיסמה">הצגה</button>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-gold btn-lg btn-block auth-submit">התחברות לחשבון {{ icon('arrow-left', 18) }}</button>
+</form>
+
+<p class="auth-switch">אין לכם חשבון עדיין? <a href="{{ url_for('auth.register', next=next) if next else url_for('auth.register') }}">נרשמים בחינם ומקבלים 2 הצעות</a></p>
+<p class="auth-secure">{{ icon('shield', 15) }} החיבור נשמר באופן מאובטח למשך 30 יום</p>
+{% endblock %}

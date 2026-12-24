@@ -1,0 +1,20 @@
+{% from "partials/icons.html" import icon %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack" id="flashStack" aria-live="polite" aria-atomic="false">
+      {% for category, message in messages %}
+        {% set cat = category if category in ['success', 'error', 'warning', 'info'] else 'info' %}
+        <div class="flash flash-{{ cat }}" data-flash role="{{ 'alert' if cat == 'error' else 'status' }}">
+          <span class="flash-icon">
+            {% if cat == 'success' %}{{ icon('check-circle', 20) }}
+            {% elif cat == 'error' %}{{ icon('alert', 20) }}
+            {% elif cat == 'warning' %}{{ icon('lock', 20) }}
+            {% else %}{{ icon('info', 20) }}{% endif %}
+          </span>
+          <p>{{ message }}</p>
+          <button type="button" class="flash-close" data-dismiss-flash aria-label="סגירת ההודעה">{{ icon('x', 16) }}</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

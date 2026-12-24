@@ -1,0 +1,61 @@
+{% extends "layouts/auth.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}הרשמה{% endblock %}
+{% block page_id %}register{% endblock %}
+{% block visual_eyebrow %}2 הצעות מחיר במתנה{% endblock %}
+{% block visual_title %}ההצעה הבאה שלכם כבר נראית טוב יותר.{% endblock %}
+{% block visual_text %}פותחים חשבון בדקה, מקבלים 2 הצעות מחיר חינם, ומתחילים לשלוח הצעות שנראות כמו של חברה גדולה — בלי כרטיס אשראי.{% endblock %}
+
+{% block auth_content %}
+<span class="eyebrow">מתחילים בחינם</span>
+<h1>פתיחת חשבון חדש</h1>
+<p class="auth-sub">2 הצעות מחיר בחינם, ללא כרטיס אשראי וללא התחייבות.</p>
+
+{% if error %}
+  <div class="form-alert" role="alert">{{ icon('alert', 18) }}<span>{{ error }}</span></div>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.register', next=next) if next else url_for('auth.register') }}" class="auth-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="field">
+    <label for="full_name">שם מלא <span class="label-optional">(אופציונלי)</span></label>
+    <div class="input-icon">
+      {{ icon('user', 18) }}
+      <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" placeholder="לדוגמה: דנה כהן" autocomplete="name" maxlength="80" autofocus>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="email">כתובת אימייל</label>
+    <div class="input-icon">
+      {{ icon('mail', 18) }}
+      <input type="email" id="email" name="email" value="{{ form.email }}" placeholder="name@business.co.il" autocomplete="email" inputmode="email" dir="ltr" required>
+    </div>
+  </div>
+
+  <div class="field-grid two auth-passwords">
+    <div class="field">
+      <label for="password">סיסמה</label>
+      <div class="input-icon input-icon-action">
+        {{ icon('lock', 18) }}
+        <input type="password" id="password" name="password" placeholder="לפחות 8 תווים" autocomplete="new-password" minlength="8" required>
+        <button type="button" class="password-toggle" data-toggle-password data-target="password" aria-label="הצגת הסיסמה">הצגה</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="password_confirm">אימות סיסמה</label>
+      <div class="input-icon">
+        {{ icon('shield', 18) }}
+        <input type="password" id="password_confirm" name="password_confirm" placeholder="שוב הסיסמה" autocomplete="new-password" minlength="8" required>
+      </div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-gold btn-lg btn-block auth-submit">יצירת חשבון וקבלת 2 הצעות חינם {{ icon('arrow-left', 18) }}</button>
+</form>
+
+<p class="auth-switch">כבר יש לכם חשבון? <a href="{{ url_for('auth.login', next=next) if next else url_for('auth.login') }}">מתחברים כאן</a></p>
+<p class="auth-secure">{{ icon('shield', 15) }} הסיסמה נשמרת מוצפנת. ביצירת חשבון אתם מאשרים את <a href="{{ url_for('main.terms') }}">תנאי השימוש</a> ואת <a href="{{ url_for('main.privacy') }}">מדיניות הפרטיות</a>.</p>
+{% endblock %}

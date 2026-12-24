@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/brand.html" import brand_logo %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block meta_description %}{{ page.subtitle }}{% endblock %}
+{% block page_id %}legal{% endblock %}
+{% block body_class %}legal-body{% endblock %}
+
+{% block body %}
+{% include "partials/site_header_light.html" %}
+<main id="mainContent" class="legal-page">
+  <div class="container legal-layout">
+    <article class="legal-card">
+      <span class="eyebrow">מסמכים משפטיים</span>
+      <h1>{{ page.title }}</h1>
+      <p class="legal-sub">{{ page.subtitle }}</p>
+      <p class="legal-updated">עודכן לאחרונה: דצמבר {{ current_year }}</p>
+      <div class="legal-sections">
+        {% for heading, body in page.sections %}
+          <section>
+            <h2><span>{{ '%02d'|format(loop.index) }}</span>{{ heading }}</h2>
+            <p>{{ body }}</p>
+          </section>
+        {% endfor %}
+      </div>
+    </article>
+    <aside class="legal-aside">
+      <div class="legal-aside-card">
+        <h3>יש לכם שאלה?</h3>
+        <p>אנחנו כאן כדי לעזור בנושאי חשבון, מנוי Pro, קודי קופון או שימוש בשירות.</p>
+        <a class="btn btn-gold btn-block" href="{{ url_for('main.dashboard') if current_user else url_for('auth.register') }}">{{ 'מעבר ללוח הבקרה' if current_user else 'פתיחת חשבון בחינם' }}</a>
+        <a class="btn btn-outline btn-block" href="{{ url_for('main.landing') }}">חזרה לדף הבית</a>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer site-footer-compact">
+  <div class="container footer-bottom">
+    <span>© {{ current_year }} הצעה בקליק · QuoteClick. כל הזכויות שמורות.</span>
+    <div class="footer-legal">
+      <a href="{{ url_for('main.terms') }}">תנאי שימוש</a>
+      <a href="{{ url_for('main.privacy') }}">מדיניות פרטיות</a>
+    </div>
+  </div>
+</footer>
+{% endblock %}

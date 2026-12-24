@@ -1,0 +1,236 @@
+"""QuoteClick (הצעה בקליק) — Flask application factory."""
+from __future__ import annotations
+
+import os
+import secrets
+from datetime import timedelta
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask, g, jsonify, render_template, request, session
+
+import db as db_module
+from drafting import category_label
+from helpers import (
+    format_date,
+    format_datetime_he,
+    format_date_he_words,
+    is_pro as user_is_pro,
+    quota_left as get_quota_left,
+    utcnow,
+)
+from money import (
+    format_money,
+    format_money_short,
+    format_quantity,
+    vat_label,
+)
+from security import csrf_protect, get_csrf_token
+
+load_dotenv()
+
+
+def _secret_key(instance_path: Path) -> str:
+    env_key = os.getenv("SECRET_KEY", "").strip()
+    if env_key:
+        return env_key
+    # Local fallback: persist a random key so sessions survive restarts.
+    key_file = instance_path / "secret.key"
+    if key_file.exists():
+        return key_file.read_text(encoding="utf-8").strip()
+    key = secrets.token_hex(32)
+    key_file.write_text(key, encoding="utf-8")
+    try:
+        key_file.chmod(0o600)
+    except OSError:
+        pass
+    return key
+
+
+def _is_api_request() -> bool:
+    return request.path.startswith("/api/") or request.path.startswith("/healthz")
+
+
+def create_app(test_config: dict | None = None) -> Flask:
+    app = Flask(__name__, instance_relative_config=True)
+    instance_path = Path(app.instance_path)
+    instance_path.mkdir(parents=True, exist_ok=True)
+
+    db_path = os.getenv("DATABASE_PATH", "").strip()
+    if db_path:
+        resolved_db = Path(db_path).expanduser()
+        if not resolved_db.is_absolute():
+            resolved_db = Path(app.root_path) / resolved_db
+    else:
+        resolved_db = instance_path / "quoteclick.db"
+    resolved_db.parent.mkdir(parents=True, exist_ok=True)
+
+    vat_bp = int(os.getenv("VAT_RATE_BP", "1800"))
+    # On Render, RENDER_EXTERNAL_URL is the public https://<service>.onrender.com URL.
+    public_base_url = (
+        os.getenv("PUBLIC_BASE_URL", "").strip() or os.getenv("RENDER_EXTERNAL_URL", "").strip()
+    ).rstrip("/")
+    app.config.from_mapping(
+        SECRET_KEY=_secret_key(instance_path),
+        DATABASE=str(resolved_db),
+        VAT_RATE_BP=vat_bp,
+        FREE_QUOTA=2,
+        PRO_PRICE=49,
+        PAYMENT_URL=os.getenv("PAYMENT_URL", "").strip(),
+        PUBLIC_BASE_URL=public_base_url,
+        SEED_DEMO_COUPON=os.getenv("SEED_DEMO_COUPON", "0") == "1",
+        DEMO_COUPON_CODE=os.getenv("DEMO_COUPON_CODE", "QUOTE-PRO-2026").strip().upper(),
+        DEMO_COUPON_DAYS=int(os.getenv("DEMO_COUPON_DAYS", "30") or "30"),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "0") == "1",
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,
+        AUTO_INIT_DB=True,
+        SEND_FILE_MAX_AGE_DEFAULT=timedelta(days=7),
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    db_module.init_app(app)
+
+    from routes.auth import bp as auth_bp
+    from routes.billing import bp as billing_bp
+    from routes.main import bp as main_bp
+    from routes.public import bp as public_bp
+    from routes.quotes import bp as quotes_bp
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(quotes_bp)
+    app.register_blueprint(billing_bp)
+    app.register_blueprint(public_bp)
+
+    # ---------- Template helpers ----------
+    app.jinja_env.filters["money"] = format_money
+    app.jinja_env.filters["money_short"] = format_money_short
+    app.jinja_env.filters["qty"] = format_quantity
+    app.jinja_env.filters["he_date"] = format_date
+    app.jinja_env.filters["he_datetime"] = format_datetime_he
+    app.jinja_env.filters["he_date_words"] = format_date_he_words
+    app.jinja_env.filters["vat_percent"] = vat_label
+    app.jinja_env.globals["csrf_token"] = get_csrf_token
+    app.jinja_env.globals["category_label"] = category_label
+
+    @app.context_processor
+    def inject_globals():
+        user = g.get("user")
+        pro = user_is_pro(user)
+        left = get_quota_left(user, app.config["FREE_QUOTA"])
+        pro_until_display = ""
+        if pro and user is not None and user["pro_until"]:
+            pro_until_display = format_date(user["pro_until"])
+        return {
+            "current_user": user,
+            "user_is_pro": pro,
+            "free_left": left,
+            "free_quota": app.config["FREE_QUOTA"],
+            "pro_price": app.config["PRO_PRICE"],
+            "payment_url": app.config["PAYMENT_URL"],
+            "vat_rate_label": vat_label(app.config["VAT_RATE_BP"]),
+            "pro_until_display": pro_until_display,
+            "current_year": utcnow().year,
+        }
+
+    # ---------- Request lifecycle ----------
+    @app.before_request
+    def load_user():
+        g.user = None
+        user_id = session.get("user_id")
+        if user_id is not None:
+            row = db_module.get_db().execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            if row is not None:
+                g.user = row
+            else:
+                session.clear()
+        return csrf_protect()
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+            "font-src 'self' data:; script-src 'self'; connect-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        )
+        if request.path.startswith("/q/"):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        if request.path.startswith("/quotes") or request.path.startswith("/dashboard"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
+    # ---------- Error handlers ----------
+    def _wants_json() -> bool:
+        return _is_api_request() or request.is_json
+
+    @app.errorhandler(400)
+    def bad_request(error):
+        message = getattr(error, "description", None) or "הבקשה אינה תקינה. נסו שוב."
+        if _wants_json():
+            return jsonify(error=message), 400
+        return render_template("errors/error.html", code=400, title="הבקשה לא הובנה", message=message), 400
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        if _wants_json():
+            return jsonify(error="אין הרשאה לגשת למשאב זה"), 403
+        return render_template("errors/error.html", code=403, title="אין הרשאה", message="אין לכם הרשאה לצפות בעמוד הזה."), 403
+
+    @app.errorhandler(404)
+    def not_found(error):
+        if _wants_json():
+            return jsonify(error="הפריט המבוקש לא נמצא"), 404
+        return render_template(
+            "errors/error.html",
+            code=404,
+            title="הדף לא נמצא",
+            message="ייתכן שההצעה נמחקה, שהקישור שגוי או שההצעה אינה זמינה יותר.",
+        ), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(error):
+        if _wants_json():
+            return jsonify(error="פעולה לא מורשית"), 405
+        return render_template("errors/error.html", code=405, title="פעולה לא מורשית", message="לא ניתן לבצע את הפעולה הזו."), 405
+
+    @app.errorhandler(413)
+    def too_large(error):
+        if _wants_json():
+            return jsonify(error="הקובץ גדול מדי"), 413
+        return render_template("errors/error.html", code=413, title="הבקשה גדולה מדי", message="נסו לשלוח בקשה קטנה יותר."), 413
+
+    @app.errorhandler(500)
+    def server_error(error):
+        app.logger.exception("Unhandled server error")
+        if _wants_json():
+            return jsonify(error="אירעה שגיאה בשרת. נסו שוב בעוד רגע."), 500
+        return render_template(
+            "errors/error.html",
+            code=500,
+            title="משהו השתבש",
+            message="אירעה שגיאה זמנית. רעננו את הדף ונסו שוב.",
+        ), 500
+
+    # Create the schema on startup if needed (idempotent).
+    if app.config.get("AUTO_INIT_DB", True):
+        with app.app_context():
+            db_module.init_db(seed=True)
+
+    return app
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", "8000"))
+    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)

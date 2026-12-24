@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/brand.html" import brand_mark %}
+
+{% set display_name = (current_user.full_name.strip() if current_user.full_name else current_user.email.split('@')[0]) %}
+{% set first_name = display_name.split()[0] if display_name.split() else 'אורח' %}
+{% set initial = display_name[0]|upper if display_name else 'Q' %}
+
+{% block body_class %}app-body{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar" aria-label="ניווט ראשי">
+    <div class="sidebar-top">
+      <a class="brand brand-dark sidebar-brand" href="{{ url_for('main.dashboard') }}" aria-label="הצעה בקליק — לוח הבקרה">
+        {{ brand_mark(40) }}
+        <span class="brand-text">
+          <span class="brand-name">הצעה בקליק</span>
+          <span class="brand-latin">QUOTECLICK</span>
+        </span>
+      </a>
+
+      <nav class="side-nav" aria-label="תפריט החשבון">
+        <a class="side-link {{ 'is-active' if request.endpoint == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">
+          {{ icon('home', 20) }}<span>לוח הבקרה</span>
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint in ['quotes.new_quote'] }}" href="{{ url_for('quotes.new_quote') }}">
+          {{ icon('plus', 20) }}<span>הצעה חדשה</span>
+          {% if not user_is_pro and free_left == 0 %}<span class="side-lock">{{ icon('lock', 14) }}</span>{% endif %}
+        </a>
+        <a class="side-link {{ 'is-active' if request.endpoint == 'billing.upgrade' }}" href="{{ url_for('billing.upgrade') }}">
+          {{ icon('crown', 20) }}<span>{{ 'המנוי שלי' if user_is_pro else 'שדרוג ל-Pro' }}</span>
+          {% if not user_is_pro %}<span class="side-tag">49 ₪</span>{% endif %}
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      {% if user_is_pro %}
+        <div class="side-plan side-plan-pro">
+          <div class="side-plan-head"><span class="plan-dot"></span><strong>מנוי Pro פעיל</strong></div>
+          <p>{% if pro_until_display %}בתוקף עד {{ pro_until_display }}{% else %}ללא הגבלת זמן{% endif %}</p>
+          <span class="side-plan-meta">הצעות ללא הגבלה</span>
+        </div>
+      {% else %}
+        <div class="side-plan">
+          <div class="side-plan-head"><strong>המסלול החינמי</strong><span>{{ free_left }}/{{ free_quota }}</span></div>
+          <div class="mini-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ free_quota }}" aria-valuenow="{{ free_quota - free_left }}" aria-label="ניצול הצעות חינם">
+            <span style="width: {{ ((free_quota - free_left) / free_quota * 100)|round|int }}%"></span>
+          </div>
+          <p>{% if free_left > 0 %}נותרו לך {{ free_left }} הצעות חינם{% else %}ההצעות החינמיות הסתיימו{% endif %}</p>
+          <a class="side-upgrade-link" href="{{ url_for('billing.upgrade') }}">שדרוג ל-Pro ב-49 ₪ {{ icon('arrow-left', 14) }}</a>
+        </div>
+      {% endif %}
+
+      <div class="side-user">
+        <span class="avatar" aria-hidden="true">{{ initial }}</span>
+        <div class="side-user-info">
+          <strong>{{ display_name }}</strong>
+          <span dir="ltr">{{ current_user.email }}</span>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="icon-btn side-logout" aria-label="התנתקות" title="התנתקות">{{ icon('logout', 19) }}</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <header class="mobile-topbar">
+    <a class="brand brand-dark" href="{{ url_for('main.dashboard') }}" aria-label="הצעה בקליק — לוח הבקרה">
+      {{ brand_mark(34) }}
+      <span class="brand-name">הצעה בקליק</span>
+    </a>
+    {% if user_is_pro %}
+      <span class="plan-badge plan-badge-pro">{{ icon('crown', 14) }} Pro</span>
+    {% else %}
+      <span class="plan-badge">{{ free_left }}/{{ free_quota }} חינם</span>
+    {% endif %}
+  </header>
+
+  <main class="app-main" id="mainContent">
+    {% block app_content %}{% endblock %}
+  </main>
+
+  <nav class="mobile-nav" aria-label="ניווט מהיר">
+    <a class="mobile-nav-link {{ 'is-active' if request.endpoint == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">{{ icon('home', 21) }}<span>בית</span></a>
+    <a class="mobile-nav-link mobile-nav-primary {{ 'is-active' if request.endpoint == 'quotes.new_quote' }}" href="{{ url_for('quotes.new_quote') }}">{{ icon('plus', 21) }}<span>הצעה חדשה</span></a>
+    <a class="mobile-nav-link {{ 'is-active' if request.endpoint == 'billing.upgrade' }}" href="{{ url_for('billing.upgrade') }}">{{ icon('crown', 21) }}<span>{{ 'Pro' if user_is_pro else 'שדרוג' }}</span></a>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="mobile-nav-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="mobile-nav-link">{{ icon('logout', 21) }}<span>יציאה</span></button>
+    </form>
+  </nav>
+</div>
+
+<dialog id="deleteDialog" class="confirm-dialog" aria-labelledby="deleteDialogTitle">
+  <form method="post" class="confirm-card" id="deleteConfirmForm" action="">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="confirm-icon">{{ icon('trash', 24) }}</div>
+    <h2 id="deleteDialogTitle">למחוק את ההצעה?</h2>
+    <p>ההצעה <strong id="deleteTargetLabel"></strong> תימחק לצמיתות, כולל החתימה והקישור שנשלח ללקוח. מכסת ההצעות החינמיות לא תתחדש.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost" data-delete-cancel>ביטול</button>
+      <button type="submit" class="btn btn-danger" id="deleteConfirmBtn">מחיקת ההצעה</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/brand.html" import brand_mark, brand_logo %}
+
+{% block title %}הצעות מחיר מקצועיות בעברית, בקליק{% endblock %}
+{% block page_id %}landing{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+
+{% block body %}
+<div class="hero-wrap">
+  <header class="site-header site-header-dark">
+    <div class="container header-inner">
+      {{ brand_logo('dark', url_for('main.landing'), 40) }}
+      <nav class="site-nav" aria-label="ניווט ראשי">
+        <a href="#features">יכולות</a>
+        <a href="#how">איך זה עובד</a>
+        <a href="#pricing">מחירים</a>
+        <a href="#faq">שאלות נפוצות</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-login" href="{{ url_for('auth.login') }}">התחברות</a>
+        <a class="btn btn-gold btn-sm" href="{{ url_for('auth.register') }}">מתחילים בחינם {{ icon('arrow-left', 16) }}</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><span class="eyebrow-dot"></span> Micro-SaaS להצעות מחיר שסוגרות עסקאות</span>
+        <h1>הצעות מחיר שנראות כמו של חברה גדולה.<br><span>נשלחות בוואטסאפ. נסגרות בקליק.</span></h1>
+        <p class="hero-lead">כתבו מה אתם מציעים — ״הצעה בקליק״ מנסחת תנאי תשלום ואחריות מקצועיים, מחשבת מע״מ 18% ומכינה הצעה מעוצבת עם חתימה דיגיטלית וקישור ללקוח. הכול בעברית, מהטלפון או מהמחשב.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold btn-lg" href="{{ url_for('auth.register') }}">יוצרים הצעה ראשונה בחינם {{ icon('arrow-left', 18) }}</a>
+          <a class="btn btn-ghost-light btn-lg" href="#how">איך זה עובד?</a>
+        </div>
+        <ul class="hero-points">
+          <li>{{ icon('check', 16) }} 2 הצעות מחיר במתנה</li>
+          <li>{{ icon('check', 16) }} ללא כרטיס אשראי</li>
+          <li>{{ icon('check', 16) }} Pro ב-49 ₪ לחודש</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-ring"></div>
+        <div class="hero-doc-back"></div>
+        <div class="hero-doc">
+          <div class="hd-top">
+            <div class="hd-brand">
+              <span class="hd-logo">{{ brand_mark(34) }}</span>
+              <div><strong>סטודיו אורית עיצוב</strong><span>הצעת מחיר · QC-2026-00127</span></div>
+            </div>
+            <span class="hd-pill">בתוקף 30 יום</span>
+          </div>
+          <div class="hd-client"><span>הוגש לכבוד</span><strong>מאפיית הגן · רחובות</strong></div>
+          <div class="hd-rows">
+            <div class="hd-row">
+              <div><strong>מיתוג מחדש מלא</strong><span>לוגו, שפה חזותית וספר מותג</span></div>
+              <span>₪4,800</span>
+            </div>
+            <div class="hd-row">
+              <div><strong>עיצוב אריזות ומדבקות</strong><span>3 סוגי אריזה · קבצים מוכנים לדפוס</span></div>
+              <span>₪1,700</span>
+            </div>
+          </div>
+          <div class="hd-total">
+            <div><span>סה״כ לפני מע״מ</span><strong>₪6,500</strong></div>
+            <div class="hd-total-main"><span>לתשלום כולל מע״מ 18%</span><strong>₪7,670</strong></div>
+          </div>
+          <div class="hd-sign">
+            <div>
+              <span>חתימת הלקוח</span>
+              <svg viewBox="0 0 150 42" class="hd-sign-svg"><path d="M6 30c14-22 21 4 31-8s12-14 20-2 9 14 20 2 11-10 20-5 17 9 47-9" fill="none" stroke="#17335A" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </div>
+            <span class="hd-signed">{{ icon('check-circle', 16) }} נחתמה דיגיטלית</span>
+          </div>
+        </div>
+        <div class="float-chip chip-whatsapp">{{ icon('whatsapp', 20) }}<div><strong>נשלחה בוואטסאפ</strong><span>ללקוח · לפני דקה</span></div></div>
+        <div class="float-chip chip-vat">{{ icon('zap', 18) }}<div><strong>מע״מ 18%</strong><span>חושב אוטומטית</span></div></div>
+        <div class="float-chip chip-pdf">{{ icon('file', 18) }}<div><strong>PDF נקי</strong><span>מוכן להדפסה</span></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main id="mainContent" class="landing-main">
+  <section class="trust-strip" aria-label="יתרונות מרכזיים">
+    <div class="container trust-grid">
+      <div class="trust-item"><span class="trust-icon">{{ icon('sparkles', 21) }}</span><div><strong>ניסוח מקצועי בעברית</strong><span>תנאי תשלום ואחריות מותאמים לתחום</span></div></div>
+      <div class="trust-item"><span class="trust-icon">{{ icon('zap', 21) }}</span><div><strong>מע״מ 18% אוטומטי</strong><span>חישוב מדויק עד האגורה</span></div></div>
+      <div class="trust-item"><span class="trust-icon">{{ icon('pen', 21) }}</span><div><strong>חתימה דיגיטלית</strong><span>על המסך או מרחוק מהטלפון</span></div></div>
+      <div class="trust-item"><span class="trust-icon">{{ icon('whatsapp', 21) }}</span><div><strong>שליחה בוואטסאפ</strong><span>קישור אחד לצפייה, PDF וחתימה</span></div></div>
+    </div>
+  </section>
+
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">הכל במקום אחד</span>
+        <h2>מהרעיון ועד ״נחתם!״ — בלי לפתוח וורד</h2>
+        <p>כל מה שעצמאי או עסק קטן צריך כדי להציג, לשלוח ולסגור הצעת מחיר — בעיצוב יוקרתי ובשפה מקצועית.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card bento-main">
+          <span class="bento-badge">{{ icon('sparkles', 15) }} ניסוח חכם</span>
+          <h3>כותבים שורה אחת. מקבלים הצעה מנוסחת.</h3>
+          <p>ספרו במשפט מה אתם מציעים — המערכת מזהה אם מדובר באתר, שיפוץ, עיצוב, צילום, ייעוץ או שירות אחר, ומנסחת תנאי תשלום ואחריות ברמה של משרד מקצועי.</p>
+          <div class="draft-demo" aria-hidden="true">
+            <div class="draft-input"><span class="draft-cursor"></span><span>בניית אתר תדמית לעסק עם 4 עמודים, עיצוב מותאם והעלאה לאוויר</span></div>
+            <div class="draft-arrow">{{ icon('arrow-left', 18) }}</div>
+            <div class="draft-output">
+              <div class="draft-tag">זוהה תחום: בניית אתרים ופיתוח דיגיטלי</div>
+              <p><strong>תנאי תשלום:</strong> מקדמה של 50% מסכום ההצעה (כולל מע״מ) עם אישור ההצעה ואיסוף החומרים; יתרת התשלום עם העלאת האתר לאוויר ומסירתו ללקוח.</p>
+              <p><strong>אחריות:</strong> 12 חודשים על תקינות האתר והקוד, תיקון תקלות מהותיות תוך 3 ימי עסקים.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-sign">
+          <span class="bento-badge bento-badge-green">{{ icon('pen', 15) }} חתימה דיגיטלית</span>
+          <h3>הלקוח חותם באצבע. אתם מקבלים אישור.</h3>
+          <p>חתימה ישירות על המסך או בקישור שנשלח בוואטסאפ. ברגע שהלקוח חותם, הסטטוס מתעדכן בלוח הבקרה.</p>
+          <div class="sign-demo" aria-hidden="true">
+            <span class="sign-demo-line"></span>
+            <svg viewBox="0 0 220 70" class="sign-demo-svg"><path d="M14 50c22-42 36 8 54-14s23-20 37-3 15 23 34 3 22-17 31-8 18 13 42-15" fill="none" stroke="#122441" stroke-width="3" stroke-linecap="round"/></svg>
+            <span class="sign-demo-badge">{{ icon('check', 14) }} נחתם</span>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <span class="bento-badge bento-badge-gold">{{ icon('zap', 15) }} חישוב אוטומטי</span>
+          <h3>מע״מ 18% בלי מחשבון</h3>
+          <p>מוסיפים פריטים ומחירים, והמערכת מחשבת סה״כ לפני מע״מ, מע״מ וסכום סופי לתשלום — כולל עיגול מדויק באגורות.</p>
+          <div class="mini-total-demo" aria-hidden="true">
+            <div><span>לפני מע״מ</span><span>₪3,200.00</span></div>
+            <div><span>מע״מ 18%</span><span>₪576.00</span></div>
+            <div class="mini-total-grand"><span>לתשלום</span><strong>₪3,776.00</strong></div>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <span class="bento-badge bento-badge-green">{{ icon('whatsapp', 15) }} שליחה ישירה</span>
+          <h3>מהוואטסאפ ישר ללקוח</h3>
+          <p>כפתור אחד פותח הודעת וואטסאפ מוכנה עם הקישור להצעה. הלקוח צופה, מוריד PDF וחותם — בלי הרשמה ובלי סיסמאות.</p>
+          <div class="chat-demo" aria-hidden="true">
+            <div class="chat-bubble">
+              <span>שלום דנה, מצורפת הצעת המחיר שלך על סך ₪7,670.00 (כולל מע״מ).</span>
+              <span class="chat-link">quoteclick.app/q/••••••••</span>
+              <em>ההצעה בתוקף עד 23/01/2027</em>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <span class="bento-badge">{{ icon('printer', 15) }} PDF מעוצב</span>
+          <h3>הצעה שנראית מצוין גם על נייר</h3>
+          <p>תצוגת מסמך A4 נקייה להדפסה או שמירה כ-PDF — עם לוגו, טבלת מחירים, תנאים וחתימה.</p>
+          <div class="pdf-demo" aria-hidden="true">
+            <div class="pdf-page"><span class="pdf-bar"></span><span class="pdf-line w70"></span><span class="pdf-line w50"></span><span class="pdf-block"></span><span class="pdf-total"></span></div>
+            <div class="pdf-page pdf-page-back"></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section how-section" id="how">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">שלושה צעדים פשוטים</span>
+        <h2>מ־0 להצעה מוכנה לשליחה בפחות מ־2 דקות</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num-big">01</span>
+          <div class="step-icon">{{ icon('edit', 24) }}</div>
+          <h3>ממלאים פרטים</h3>
+          <p>שם העסק, טלפון ושם הלקוח. אחר כך מוסיפים פריטים ומחירים — או כותבים תיאור חופשי בשורה אחת ומספרים למערכת מה מציעים.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num-big">02</span>
+          <div class="step-icon">{{ icon('sparkles', 24) }}</div>
+          <h3>המערכת מנסחת ומחשבת</h3>
+          <p>תנאי תשלום ואחריות מקצועיים, מע״מ 18% וסה״כ לתשלום — הכול מחושב אוטומטית. אפשר לערוך כל מילה לפני השולחים.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num-big">03</span>
+          <div class="step-icon">{{ icon('send', 24) }}</div>
+          <h3>שולחים, חותמים, סוגרים</h3>
+          <p>שולחים בוואטסאפ או מעתיקים קישור, הלקוח צופה בהצעה וחותם דיגיטלית, ואתם רואים את הסטטוס מתעדכן בלוח הבקרה.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pricing-section" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">מחיר פשוט ושקוף</span>
+        <h2>מתחילים בחינם. משדרגים רק כשרוצים עוד.</h2>
+        <p>בלי הפתעות: 2 הצעות מחיר במתנה לכל משתמש חדש, ומעבר למסלול Pro ב-49 ₪ לחודש כשצריך עוד.</p>
+      </div>
+      <div class="pricing-grid">
+        <article class="price-card">
+          <div class="price-head">
+            <span class="price-kicker">Free</span>
+            <h3>הצעות ראשונות במתנה</h3>
+            <div class="price-line"><strong>₪0</strong><span>ללא כרטיס אשראי</span></div>
+          </div>
+          <ul class="price-list">
+            <li>{{ icon('check', 18) }} 2 הצעות מחיר חינם</li>
+            <li>{{ icon('check', 18) }} פירוט פריטים או תיאור חופשי</li>
+            <li>{{ icon('check', 18) }} ניסוח תנאי תשלום ואחריות</li>
+            <li>{{ icon('check', 18) }} מע״מ 18% וחישוב אוטומטי</li>
+            <li>{{ icon('check', 18) }} תצוגה מקדימה, PDF ושליחה בוואטסאפ</li>
+            <li>{{ icon('check', 18) }} חתימה דיגיטלית של הלקוח</li>
+          </ul>
+          <a class="btn btn-dark btn-lg btn-block" href="{{ url_for('auth.register') }}">מתחילים בחינם</a>
+        </article>
+
+        <article class="price-card price-card-pro">
+          <span class="price-ribbon">{{ icon('crown', 15) }} הפופולרי</span>
+          <div class="price-head">
+            <span class="price-kicker">Pro</span>
+            <h3>ללא הגבלה, בלי לדאוג למכסה</h3>
+            <div class="price-line"><strong>₪49</strong><span>לחודש · מנוי חודשי</span></div>
+          </div>
+          <ul class="price-list">
+            <li>{{ icon('check', 18) }} הצעות מחיר ללא הגבלה</li>
+            <li>{{ icon('check', 18) }} כל היכולות של המסלול החינמי</li>
+            <li>{{ icon('check', 18) }} היסטוריה מלאה ושמירת כל ההצעות</li>
+            <li>{{ icon('check', 18) }} קישורי לקוח, חתימות דיגיטליות וסטטוסים</li>
+            <li>{{ icon('check', 18) }} פתיחה מיידית עם קוד קופון לאחר התשלום</li>
+          </ul>
+          <a class="btn btn-gold btn-lg btn-block" href="{{ url_for('auth.register') }}">פותחים חשבון ומתחילים {{ icon('arrow-left', 18) }}</a>
+          <p class="price-note">אפשר להתחיל בחינם ולשדרג ל-Pro מכל מקום בתוך המערכת.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section faq-section" id="faq">
+    <div class="container faq-layout">
+      <div class="faq-intro">
+        <span class="eyebrow">שאלות ותשובות</span>
+        <h2>כל מה שחשוב לדעת לפני שמתחילים</h2>
+        <p>לא מצאתם תשובה? אפשר לפנות אלינו דרך עמוד החשבון או במייל השירות.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>כמה הצעות מחיר אפשר ליצור בחינם? {{ icon('chevron-down', 18) }}</summary>
+          <p>כל משתמש חדש מקבל 2 הצעות מחיר בחינם, עם גישה לכל הכלים: פירוט פריטים או תיאור חופשי, מע״מ אוטומטי, תצוגה מקדימה, PDF, שליחה בוואטסאפ וחתימה דיגיטלית.</p>
+        </details>
+        <details class="faq-item">
+          <summary>מה קורה אחרי שניצלתי את 2 ההצעות? {{ icon('chevron-down', 18) }}</summary>
+          <p>מוצג מסך שדרוג ל-Pro בעלות 49 ₪ לחודש, עם כפתור לתשלום חיצוני ושדה לקוד קופון. אחרי התשלום מקבלים קוד קופון, מזינים אותו במסך השדרוג והמנוי נפתח מיד. ההצעות הקיימות ממשיכות להישמר.</p>
+        </details>
+        <details class="faq-item">
+          <summary>איך מחושב מע״מ 18%? {{ icon('chevron-down', 18) }}</summary>
+          <p>המחירים שמוזנים הם לפני מע״מ. המערכת מכפילה את סכום הפריטים בשיעור המע״מ (18%), מעגלת לאגורה הקרובה ומציגה בנפרד סה״כ לפני מע״מ, גובה המע״מ והסכום הכולל לתשלום.</p>
+        </details>
+        <details class="faq-item">
+          <summary>הלקוח יכול לחתום בלי להתחבר? {{ icon('chevron-down', 18) }}</summary>
+          <p>כן. כל הצעה מקבלת קישור ציבורי ייחודי ואקראי. הלקוח פותח אותו בטלפון, עובר על ההצעה, יכול לשמור PDF וחותם ישירות על המסך עם האצבע. לאחר החתימה ההצעה מסומנת כ״נחתמה״ בחשבון שלכם.</p>
+        </details>
+        <details class="faq-item">
+          <summary>איך מורידים את ההצעה כ-PDF? {{ icon('chevron-down', 18) }}</summary>
+          <p>לוחצים על ״PDF / הדפסה״. נפתח מסמך A4 נקי ללא כפתורים ותפריטים, וחלון ההדפסה של הדפדפן נפתח אוטומטית. בוחרים ״שמירה כ-PDF״ (Save as PDF) ומקבלים קובץ מעוצב עם כל הפרטים והחתימה.</p>
+        </details>
+        <details class="faq-item">
+          <summary>אפשר להשתמש מהטלפון? {{ icon('chevron-down', 18) }}</summary>
+          <p>בהחלט. הממשק מותאם במלואו לטלפון, לטאבלט ולמחשב — אפשר ליצור הצעה, לשלוח בוואטסאפ ולגרום ללקוח לחתום ישירות על מסך הטלפון.</p>
+        </details>
+        <details class="faq-item">
+          <summary>האם הנוסחים של תנאי התשלום והאחריות מהווים ייעוץ משפטי? {{ icon('chevron-down', 18) }}</summary>
+          <p>הנוסחים הם בסיס מקצועי שנוצר אוטומטית לפי סוג השירות, וניתנים לעריכה מלאה על ידכם. הם אינם תחליף לייעוץ משפטי, ומומלץ להתאים אותם לאופי העסק, להיקף העבודה ולנסיבות העניין.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <div class="cta-copy">
+          <span class="eyebrow eyebrow-light">מוכנים להצעה הבאה?</span>
+          <h2>ההצעה הבאה שלכם יכולה להיות מוכנה בעוד שתי דקות.</h2>
+          <p>נרשמים עם אימייל וסיסמה, מקבלים 2 הצעות חינם, ומתחילים לשלוח הצעות שנראות אחרת.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-gold btn-lg" href="{{ url_for('auth.register') }}">פותחים חשבון בחינם {{ icon('arrow-left', 18) }}</a>
+          <a class="btn btn-ghost-light btn-lg" href="{{ url_for('auth.login') }}">כבר יש לי חשבון</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      {{ brand_logo('dark', url_for('main.landing'), 36) }}
+      <p>הצעות מחיר מקצועיות בעברית, שנשלחות בוואטסאפ ונסגרות בחתימה דיגיטלית.</p>
+    </div>
+    <nav class="footer-nav" aria-label="קישורי תחתית">
+      <a href="#features">יכולות</a>
+      <a href="#pricing">מחירים</a>
+      <a href="#faq">שאלות נפוצות</a>
+      <a href="{{ url_for('auth.register') }}">הרשמה</a>
+      <a href="{{ url_for('auth.login') }}">התחברות</a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{ current_year }} הצעה בקליק · QuoteClick. כל הזכויות שמורות.</span>
+    <div class="footer-legal">
+      <a href="{{ url_for('main.terms') }}">תנאי שימוש</a>
+      <a href="{{ url_for('main.privacy') }}">מדיניות פרטיות</a>
+    </div>
+  </div>
+</footer>
+{% endblock %}

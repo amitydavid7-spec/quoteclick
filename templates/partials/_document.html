@@ -1,0 +1,147 @@
+{% from "partials/icons.html" import icon %}
+{% from "partials/brand.html" import brand_mark %}
+{% set vat_pct = quote.vat_rate_bp|vat_percent %}
+<article class="doc {{ 'doc-signed' if quote.signature_data else '' }}" id="quoteDocument" aria-label="הצעת מחיר {{ quote.quote_number }} עבור {{ quote.client_name }}">
+  <div class="doc-accent" aria-hidden="true"></div>
+
+  <header class="doc-header">
+    <div class="doc-brand">
+      <span class="doc-brand-mark">{{ brand_mark(46) }}</span>
+      <div class="doc-brand-text">
+        <span class="doc-kicker">הצעת מחיר</span>
+        <h1>{{ quote.business_name }}</h1>
+        <p class="doc-contact">
+          <span>{{ icon('phone', 14) }} <span dir="ltr">{{ quote.business_phone }}</span></span>
+          {% if quote.business_email %}<span>{{ icon('mail', 14) }} <span dir="ltr">{{ quote.business_email }}</span></span>{% endif %}
+        </p>
+      </div>
+    </div>
+    <dl class="doc-meta">
+      <div><dt>מספר הצעה</dt><dd dir="ltr">{{ quote.quote_number }}</dd></div>
+      <div><dt>תאריך הפקה</dt><dd>{{ quote.created_at|he_date }}</dd></div>
+      <div><dt>בתוקף עד</dt><dd>{{ quote.valid_until|he_date }}</dd></div>
+    </dl>
+  </header>
+
+  <section class="doc-intro">
+    <div class="doc-client">
+      <span class="doc-label">הוגש לכבוד</span>
+      <h2>{{ quote.client_name }}</h2>
+      {% if quote.client_phone or quote.client_email %}
+        <p class="doc-client-contact">
+          {% if quote.client_phone %}<span dir="ltr">{{ quote.client_phone }}</span>{% endif %}
+          {% if quote.client_phone and quote.client_email %}<span class="dot-sep">·</span>{% endif %}
+          {% if quote.client_email %}<span dir="ltr">{{ quote.client_email }}</span>{% endif %}
+        </p>
+      {% endif %}
+    </div>
+    <div class="doc-total-badge">
+      <span>סה״כ לתשלום</span>
+      <strong>{{ quote.total_agorot|money }}</strong>
+      <small>כולל מע״מ {{ vat_pct }}</small>
+    </div>
+  </section>
+
+  <section class="doc-items" aria-label="פירוט הפריטים והמחירים">
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th scope="col" class="col-num">#</th>
+          <th scope="col" class="col-desc">תיאור השירות</th>
+          <th scope="col" class="col-qty">כמות</th>
+          <th scope="col" class="col-price">מחיר יחידה</th>
+          <th scope="col" class="col-total">סה״כ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="col-num" data-label="#"><span class="row-index">{{ '%02d'|format(loop.index) }}</span></td>
+            <td class="col-desc" data-label="תיאור">
+              <strong class="item-title">{{ item.title }}</strong>
+              {% if item.description %}<span class="item-desc">{{ item.description }}</span>{% endif %}
+            </td>
+            <td class="col-qty" data-label="כמות"><span class="qty-pill">{{ item.quantity|qty }} {{ item.unit }}</span></td>
+            <td class="col-price" data-label="מחיר יחידה">{{ item.unit_price_agorot|money }}</td>
+            <td class="col-total" data-label="סה״כ"><strong>{{ item.line_total_agorot|money }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="doc-summary" aria-label="סיכום סכומים">
+    <p class="doc-vat-note">המחירים בשקלים חדשים. המע״מ מחושב לפי שיעור {{ vat_pct }} החל במועד הפקת ההצעה.</p>
+    <dl class="doc-totals">
+      <div><dt>סה״כ לפני מע״מ</dt><dd>{{ quote.subtotal_agorot|money }}</dd></div>
+      <div><dt>מע״מ ({{ vat_pct }})</dt><dd>{{ quote.vat_agorot|money }}</dd></div>
+      <div class="doc-grand"><dt>סה״כ לתשלום</dt><dd>{{ quote.total_agorot|money }}</dd></div>
+    </dl>
+  </section>
+
+  {% if quote.notes %}
+    <section class="doc-notes">
+      <h3>הערות</h3>
+      <p>{{ quote.notes }}</p>
+    </section>
+  {% endif %}
+
+  <section class="doc-terms" aria-label="תנאי ההצעה">
+    <div class="term-block">
+      <h3><span class="term-num">01</span> תנאי תשלום</h3>
+      <ul class="clause-list">
+        {% for line in quote.payment_terms.splitlines() if line.strip() %}
+          <li>{{ line.strip() }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="term-block">
+      <h3><span class="term-num">02</span> אחריות והצהרות</h3>
+      <ul class="clause-list">
+        {% for line in quote.warranty_terms.splitlines() if line.strip() %}
+          <li>{{ line.strip() }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="doc-signature" aria-label="חתימות">
+    <div class="sign-box sign-client">
+      <span class="doc-label">חתימת הלקוח</span>
+      {% if quote.signature_data %}
+        <div class="sign-image">
+          <img src="{{ quote.signature_data }}" alt="חתימה דיגיטלית של {{ quote.signed_by }}">
+        </div>
+        <div class="sign-meta">
+          <strong>{{ quote.signed_by }}</strong>
+          <span>{{ icon('check-circle', 14) }} נחתם דיגיטלית · {{ quote.signed_at|he_datetime }}</span>
+        </div>
+      {% elif interactive_sign %}
+        <button type="button" class="sign-placeholder" data-open-signature>
+          <span class="sign-placeholder-icon">{{ icon('pen', 22) }}</span>
+          <span><strong>חתימה דיגיטלית כאן</strong><small>לחצו כדי לחתום על המסך</small></span>
+        </button>
+        <div class="sign-line" aria-hidden="true"></div>
+      {% else %}
+        <div class="sign-space" aria-hidden="true"></div>
+        <div class="sign-line" aria-hidden="true"></div>
+        <div class="sign-meta sign-meta-muted"><span>שם החותם ותאריך</span></div>
+      {% endif %}
+    </div>
+
+    <div class="sign-box sign-business">
+      <span class="doc-label">בכבוד רב,</span>
+      <div class="sign-business-name">{{ quote.business_name }}</div>
+      <div class="sign-meta">
+        <span dir="ltr">{{ quote.business_phone }}</span>
+        {% if quote.business_email %}<span dir="ltr">{{ quote.business_email }}</span>{% endif %}
+      </div>
+      <p class="doc-validity">{{ icon('clock', 14) }} ההצעה בתוקף עד {{ quote.valid_until|he_date }}</p>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>הופק באמצעות הצעה בקליק · QuoteClick</span>
+    <span>הצעה מס׳ <span dir="ltr">{{ quote.quote_number }}</span></span>
+  </footer>
+</article>

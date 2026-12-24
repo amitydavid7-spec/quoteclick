@@ -1,0 +1,38 @@
+{% from "partials/icons.html" import icon %}
+<dialog id="signatureDialog" class="sig-dialog" aria-labelledby="sigDialogTitle" data-endpoint="{{ sign_endpoint }}" data-redirect="{{ sign_redirect }}">
+  <div class="sig-card">
+    <header class="sig-head">
+      <div>
+        <span class="eyebrow">חתימה דיגיטלית</span>
+        <h2 id="sigDialogTitle">חתימת הלקוח על ההצעה</h2>
+      </div>
+      <button type="button" class="icon-btn sig-close" data-sig-close aria-label="סגירת חלון החתימה">{{ icon('x', 20) }}</button>
+    </header>
+
+    <p class="sig-lead">חתימה על הצעת המחיר של <strong>{{ quote.business_name }}</strong> על סך <strong>{{ quote.total_agorot|money }}</strong>. החתימה תישמר יחד עם ההצעה.</p>
+
+    <div class="field sig-name-field">
+      <label for="sigName">שם החותם/ת</label>
+      <input type="text" id="sigName" name="signed_by" value="{{ quote.client_name }}" maxlength="80" autocomplete="name" placeholder="השם שיופיע ליד החתימה">
+    </div>
+
+    <div class="sig-pad">
+      <span class="sig-pad-label">חתמו כאן</span>
+      <canvas id="sigCanvas" tabindex="0" aria-label="אזור ציור החתימה"></canvas>
+      <span class="sig-pad-line" aria-hidden="true"></span>
+      <span class="sig-pad-x" aria-hidden="true">×</span>
+    </div>
+
+    <p class="sig-hint" id="sigHint">{{ icon('pen', 15) }} השתמשו באצבע, בעכבר או בעט. אפשר לנקות ולצייר מחדש עד שזה נראה מדויק.</p>
+    <p class="sig-error" id="sigError" role="alert" hidden></p>
+
+    <div class="sig-actions">
+      <button type="button" class="btn btn-ghost" data-sig-clear>ניקוי</button>
+      <span class="sig-spacer"></span>
+      <button type="button" class="btn btn-outline" data-sig-close>ביטול</button>
+      <button type="button" class="btn btn-gold" id="sigConfirmBtn" disabled><span data-sig-confirm-text>אישור וחתימה</span> {{ icon('check', 17) }}</button>
+    </div>
+
+    <p class="sig-legal">{{ icon('shield', 14) }} בעת החתימה אתם מאשרים שקראתם את ההצעה, תנאי התשלום והאחריות ומסכימים להם.</p>
+  </div>
+</dialog>

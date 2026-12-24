@@ -1,0 +1,20 @@
+{% from "partials/icons.html" import icon %}
+{% from "partials/brand.html" import brand_logo %}
+<header class="site-header site-header-light">
+  <div class="container header-inner">
+    {{ brand_logo('light', url_for('main.dashboard') if current_user else url_for('main.landing'), 38) }}
+    <nav class="site-nav" aria-label="ניווט ראשי">
+      <a href="{{ url_for('main.landing') }}#features">יכולות</a>
+      <a href="{{ url_for('main.landing') }}#how">איך זה עובד</a>
+      <a href="{{ url_for('main.landing') }}#pricing">מחירים</a>
+    </nav>
+    <div class="header-actions">
+      {% if current_user %}
+        <a class="btn btn-dark btn-sm" href="{{ url_for('main.dashboard') }}">לוח הבקרה {{ icon('arrow-left', 16) }}</a>
+      {% else %}
+        <a class="header-login" href="{{ url_for('auth.login') }}">התחברות</a>
+        <a class="btn btn-gold btn-sm" href="{{ url_for('auth.register') }}">מתחילים בחינם {{ icon('arrow-left', 16) }}</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

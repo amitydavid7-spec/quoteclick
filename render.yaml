@@ -1,0 +1,23 @@
+# Render Blueprint — free Python web service for הצעה בקליק (QuoteClick).
+# Deploy: Render Dashboard → New → Blueprint → pick this repo (branch: main).
+services:
+  - type: web
+    name: quoteclick
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PAYMENT_URL
+        sync: false
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: SEED_DEMO_COUPON
+        value: "0"
+      # Ephemeral on Render's free tier; swap for a persistent disk path when on a paid plan.
+      - key: DATABASE_PATH
+        value: /tmp/quoteclick.db

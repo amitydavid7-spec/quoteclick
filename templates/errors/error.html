@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block body_class %}error-body{% endblock %}
+
+{% block body %}
+{% include "partials/site_header_light.html" %}
+<main id="mainContent" class="error-page">
+  <div class="error-card">
+    <span class="error-code" aria-hidden="true">{{ code }}</span>
+    <span class="eyebrow">אופס, משהו לא הלך לפי התוכנית</span>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      {% if current_user %}
+        <a class="btn btn-gold btn-lg" href="{{ url_for('main.dashboard') }}">{{ icon('home', 18) }} חזרה ללוח הבקרה</a>
+      {% else %}
+        <a class="btn btn-gold btn-lg" href="{{ url_for('main.landing') }}">{{ icon('home', 18) }} חזרה לדף הבית</a>
+      {% endif %}
+      <button type="button" class="btn btn-outline btn-lg" data-go-back data-fallback="{{ url_for('main.landing') }}">לעמוד הקודם</button>
+    </div>
+  </div>
+</main>
+{% endblock %}
