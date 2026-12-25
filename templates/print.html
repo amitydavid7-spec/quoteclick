@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E1B2E">
+  <meta name="robots" content="noindex, nofollow">
+  <title>הצעת מחיר {{ quote.quote_number }} · {{ quote.client_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='fonts/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="print-body" data-page="print" data-auto-print="{{ '1' if auto_print else '0' }}">
+  <div class="print-toolbar no-print">
+    <div class="print-toolbar-inner">
+      <div class="print-toolbar-copy">
+        <strong>ההצעה מוכנה ל-PDF</strong>
+        <span>בחלון ההדפסה בחרו ביעד ״שמור כ-PDF״ (Save as PDF) ואז שמרו.</span>
+      </div>
+      <div class="print-toolbar-actions">
+        <button type="button" class="btn btn-outline btn-sm" data-print-close>סגירה</button>
+        <button type="button" class="btn btn-gold" data-print-trigger>הדפסה / שמירה כ-PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="print-sheet" id="mainContent">
+    {% set interactive_sign = false %}
+    {% include "partials/_document.html" %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/print.js') }}" defer></script>
+</body>
+</html>

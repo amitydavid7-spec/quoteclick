@@ -1,0 +1,108 @@
+{% extends "layouts/app.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}הצעה {{ quote.quote_number }} · {{ quote.client_name }}{% endblock %}
+{% block page_id %}quote-view{% endblock %}
+
+{% block app_content %}
+{% set status_labels = {'draft': 'טיוטה', 'sent': 'נשלחה', 'signed': 'נחתמה'} %}
+
+<header class="page-head view-head">
+  <div class="page-head-copy">
+    <a class="back-link" href="{{ url_for('main.dashboard') }}">{{ icon('arrow-right', 16) }} חזרה ללוח הבקרה</a>
+    <div class="view-title-row">
+      <h1>{{ quote.client_name }}</h1>
+      <span class="status-badge status-{{ quote.status }}" data-quote-status>{{ status_labels[quote.status] }}</span>
+    </div>
+    <p>הצעה <span dir="ltr">{{ quote.quote_number }}</span> · הופקה ב-{{ quote.created_at|he_date }} · בתוקף עד {{ quote.valid_until|he_date }}</p>
+  </div>
+  <div class="page-head-actions view-actions">
+    <a class="btn btn-outline" href="{{ url_for('quotes.edit_quote', quote_id=quote.id) }}">{{ icon('edit', 17) }} עריכה</a>
+    <a class="btn btn-dark" href="{{ url_for('quotes.print_quote', quote_id=quote.id) }}" target="_blank" rel="noopener">{{ icon('printer', 17) }} PDF / הדפסה</a>
+    <a class="btn btn-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener" data-whatsapp-send data-mark-sent-url="{{ url_for('quotes.api_mark_sent', quote_id=quote.id) }}">{{ icon('whatsapp', 18) }} שליחה בוואטסאפ</a>
+  </div>
+</header>
+
+{% if request.args.get('signed') == '1' and quote.signature_data %}
+  <div class="inline-success" role="status">
+    <span>{{ icon('check-circle', 20) }}</span>
+    <p><strong>ההצעה נחתמה דיגיטלית!</strong> החתימה של {{ quote.signed_by }} נשמרה בהצעה ומופיעה גם בקובץ ה-PDF.</p>
+  </div>
+{% endif %}
+
+{% if not user_is_pro and free_left == 0 %}
+  <section class="quota-nudge" aria-label="הודעת מסלול">
+    <span class="quota-nudge-icon">{{ icon('lock', 20) }}</span>
+    <div>
+      <strong>{{ 'זו ההצעה השנייה והאחרונה במסלול החינמי.' if just_created else 'מיציתם את 2 ההצעות החינמיות.' }}</strong>
+      <p>ההצעה הזו נשמרה במלואה ואפשר לשלוח, להדפיס ולחתום עליה. כדי ליצור הצעות חדשות, שדרגו ל-Pro ב-49 ₪ לחודש או פתחו עם קוד קופון.</p>
+    </div>
+    <a class="btn btn-gold" href="{{ url_for('billing.upgrade', reason='limit') }}">שדרוג ל-Pro {{ icon('arrow-left', 16) }}</a>
+  </section>
+{% endif %}
+
+<div class="view-layout">
+  <aside class="view-side" aria-label="פעולות על ההצעה">
+    <section class="side-card share-card">
+      <h3>{{ icon('send', 19) }} שליחה ללקוח</h3>
+      <p>הקישור מאפשר ללקוח לצפות בהצעה, לשמור אותה כ-PDF ולחתום דיגיטלית מהטלפון — בלי סיסמה ובלי הרשמה.</p>
+      <label class="copy-label" for="publicLinkInput">הקישור הציבורי להצעה</label>
+      <div class="copy-row">
+        <input type="text" id="publicLinkInput" value="{{ public_url }}" readonly dir="ltr" aria-label="קישור ציבורי להצעה">
+        <button type="button" class="btn btn-outline btn-sm" data-copy-target="publicLinkInput" aria-label="העתקת הקישור הציבורי">{{ icon('copy', 16) }} <span data-copy-text>העתקה</span></button>
+      </div>
+      <a class="btn btn-whatsapp btn-block" href="{{ whatsapp_url }}" target="_blank" rel="noopener" data-whatsapp-send data-mark-sent-url="{{ url_for('quotes.api_mark_sent', quote_id=quote.id) }}">{{ icon('whatsapp', 18) }} שליחה ישירה בוואטסאפ</a>
+      <a class="btn btn-outline btn-block" href="{{ url_for('quotes.print_quote', quote_id=quote.id) }}" target="_blank" rel="noopener">{{ icon('printer', 17) }} הורדת PDF / הדפסה</a>
+      <p class="side-hint">{{ icon('info', 14) }} בחלון ההדפסה שייפתח בחרו ״שמור כ-PDF״ (Save as PDF).</p>
+    </section>
+
+    <section class="side-card sign-card">
+      <h3>{{ icon('pen', 19) }} חתימה דיגיטלית</h3>
+      {% if quote.signature_data %}
+        <div class="signed-mini">
+          <img src="{{ quote.signature_data }}" alt="החתימה של {{ quote.signed_by }}">
+        </div>
+        <p class="signed-mini-meta"><strong>{{ quote.signed_by }}</strong><span>{{ icon('check-circle', 14) }} נחתם · {{ quote.signed_at|he_datetime }}</span></p>
+        <button type="button" class="btn btn-outline btn-sm btn-block" data-open-signature>החלפת החתימה</button>
+      {% else %}
+        <p>חתמו יחד עם הלקוח על המסך, או שלחו לו את הקישור והוא יחתום מרחוק מהטלפון שלו.</p>
+        <button type="button" class="btn btn-gold btn-block" data-open-signature>{{ icon('pen', 17) }} פתיחת חתימה על המסך</button>
+      {% endif %}
+    </section>
+
+    <section class="side-card meta-card">
+      <h3>פרטי ההצעה</h3>
+      <dl class="meta-list">
+        <div><dt>תחום ההצעה</dt><dd>{{ category_label(quote.category) }}</dd></div>
+        <div><dt>אופן ההזנה</dt><dd>{{ 'תיאור חופשי' if quote.input_mode == 'free' else 'פירוט פריטים' }}</dd></div>
+        <div><dt>מע״מ</dt><dd>{{ quote.vat_rate_bp|vat_percent }} ({{ quote.vat_agorot|money }})</dd></div>
+        <div><dt>נשלחה בוואטסאפ</dt><dd>{% if quote.sent_at %}{{ quote.sent_at|he_datetime }}{% else %}טרם נשלחה{% endif %}</dd></div>
+        <div><dt>עודכנה לאחרונה</dt><dd>{{ quote.updated_at|he_datetime }}</dd></div>
+      </dl>
+      <form method="post" action="{{ url_for('quotes.delete_quote', quote_id=quote.id) }}" data-confirm-delete data-delete-label="{{ quote.quote_number }} · {{ quote.client_name }}" class="meta-delete-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="link-danger">{{ icon('trash', 16) }} מחיקת ההצעה</button>
+      </form>
+    </section>
+  </aside>
+
+  <div class="doc-preview-wrap">
+    <div class="preview-bar" aria-hidden="true">
+      <span class="preview-dots"><i></i><i></i><i></i></span>
+      <span>תצוגה מקדימה · A4</span>
+      <span class="preview-size">PDF מוכן להדפסה</span>
+    </div>
+    {% set interactive_sign = true %}
+    {% include "partials/_document.html" %}
+    <p class="preview-footnote">{{ icon('shield', 14) }} הקישור הציבורי מציג רק את ההצעה הזו. אפשר לבטל אותו בכל רגע על ידי מחיקת ההצעה.</p>
+  </div>
+</div>
+
+{% set sign_endpoint = url_for('quotes.api_sign_quote', quote_id=quote.id) %}
+{% set sign_redirect = url_for('quotes.quote_view', quote_id=quote.id) %}
+{% include "partials/_signature_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/signature.js') }}" defer></script>
+{% endblock %}

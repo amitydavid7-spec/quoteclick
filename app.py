@@ -255,10 +255,20 @@ def welcome():
     return """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuoteClick - Instant Business Price Quotes & Digital Signatures</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.6}.btn{display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:12px}.card{border:1px solid #e2e8f0;border-radius:12px;padding:24px;margin:24px 0;background:#f8fafc}</style></head><body><h1>QuoteClick (הצעה בקליק)</h1><p>Create professional business price quotes with automatic VAT calculation, digital client signatures, and instant PDF/WhatsApp export in 15 seconds.</p><a href="/login" class="btn">Get Started Free / התחל בחינם</a><div class="card" id="pricing"><h2>Simple Transparent Pricing</h2><p><strong>Free Plan:</strong> $0 — First 2 price quotes completely free.</p><p><strong>Pro Plan:</strong> $14 / month (49 ILS) — Unlimited price quotes, custom branding, and digital signatures.</p></div><footer style="margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0;font-size:14px;color:#64748b"><p>Operated by Amitai David | Contact: <a href="mailto:amitydavid7@gmail.com">amitydavid7@gmail.com</a></p><p><a href="/terms">Terms of Service</a> | <a href="/privacy">Privacy Policy</a> | <a href="/refund">Refund Policy</a></p></footer></body></html>"""
 
 
+
+
+
 @app.before_request
-def public_home_for_guests():
-    if request.path == "/" and not session.get("user_id"):
-        return render_template('landing.html')
+def intercept_public_and_legal():
+    p = request.path
+    if p == "/" and not session.get("user_id"):
+        return render_template("landing.html")
+    if p == "/terms":
+        return "<!DOCTYPE html><html><head><meta charset=utf-8><title>Terms of Service - QuoteClick</title></head><body style=font-family:system-ui;max-width:720px;margin:40px auto;padding:20px;line-height:1.6><h1>Terms of Service</h1><p>QuoteClick is a B2B SaaS platform operated by <strong>Amitay David</strong> (Israel). Contact: <a href=mailto:amitydavid7@gmail.com>amitydavid7@gmail.com</a>.</p><p><strong>Pricing:</strong> Free Plan ($0 for up to 2 price quotes) and Pro Plan ($14/month or 49 ILS/month for unlimited quotes).</p><p><strong>Merchant of Record:</strong> Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.</p><p><a href=/>Back to Home</a></p></body></html>"
+    if p == "/privacy":
+        return "<!DOCTYPE html><html><head><meta charset=utf-8><title>Privacy Policy - QuoteClick</title></head><body style=font-family:system-ui;max-width:720px;margin:40px auto;padding:20px;line-height:1.6><h1>Privacy Policy</h1><p>QuoteClick, operated by <strong>Amitay David</strong>, collects only the email, business name, and quote details necessary to operate your account. Payment processing is handled securely by Paddle.com. Contact: <a href=mailto:amitydavid7@gmail.com>amitydavid7@gmail.com</a>.</p><p><a href=/>Back to Home</a></p></body></html>"
+    if p == "/refund":
+        return "<!DOCTYPE html><html><head><meta charset=utf-8><title>Refund Policy - QuoteClick</title></head><body style=font-family:system-ui;max-width:720px;margin:40px auto;padding:20px;line-height:1.6><h1>Refund Policy</h1><p>We offer a full 14-day money-back guarantee on all Pro Plan subscriptions ($14/month / 49 ILS/month). You may cancel your subscription at any time. Refunds are processed via Paddle.com (our Merchant of Record). Contact: <a href=mailto:amitydavid7@gmail.com>amitydavid7@gmail.com</a>.</p><p><a href=/>Back to Home</a></p></body></html>"
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
