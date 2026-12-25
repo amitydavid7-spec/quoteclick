@@ -63,7 +63,6 @@
           <img src="{{ quote.signature_data }}" alt="החתימה של {{ quote.signed_by }}">
         </div>
         <p class="signed-mini-meta"><strong>{{ quote.signed_by }}</strong><span>{{ icon('check-circle', 14) }} נחתם · {{ quote.signed_at|he_datetime }}</span></p>
-        <button type="button" class="btn btn-outline btn-sm btn-block" data-open-signature>החלפת החתימה</button>
       {% else %}
         <p>חתמו יחד עם הלקוח על המסך, או שלחו לו את הקישור והוא יחתום מרחוק מהטלפון שלו.</p>
         <button type="button" class="btn btn-gold btn-block" data-open-signature>{{ icon('pen', 17) }} פתיחת חתימה על המסך</button>

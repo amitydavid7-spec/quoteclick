@@ -708,6 +708,8 @@ def api_draft():
 def api_sign_quote(quote_id: int):
     quote_row = _get_owned_quote(quote_id)
     data = request.get_json(silent=True) or {}
+    if quote_row["signature_data"]:
+        return jsonify(error="ההצעה כבר נחתמה."), 409
     signature, error = validate_signature_data(data.get("signature"))
     if error:
         return jsonify(error=error), 400
@@ -718,15 +720,17 @@ def api_sign_quote(quote_id: int):
 
     now = now_iso()
     db = get_db()
-    db.execute(
+    cur = db.execute(
         """
         UPDATE quotes
         SET signature_data = ?, signed_at = ?, signed_by = ?, status = 'signed', updated_at = ?
-        WHERE id = ? AND user_id = ?
+        WHERE id = ? AND user_id = ? AND signature_data IS NULL
         """,
         (signature, now, signed_by, now, quote_id, g.user["id"]),
     )
     db.commit()
+    if cur.rowcount == 0:
+        return jsonify(error="ההצעה כבר נחתמה."), 409
     return jsonify(
         ok=True,
         signed_at=format_datetime_he(now),

@@ -1,10 +1,11 @@
 """Pro upgrade page and coupon redemption."""
 from __future__ import annotations
 
-from flask import Blueprint, current_app, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, g, make_response, redirect, render_template, request, url_for
 
 from db import get_db
 from helpers import add_days_iso, format_date, is_pro, now_iso, parse_iso, utcnow
+from routes.paddle import CHECKOUT_CSP, checkout_config
 from security import login_required
 
 bp = Blueprint("billing", __name__)
@@ -14,7 +15,11 @@ bp = Blueprint("billing", __name__)
 @login_required
 def upgrade():
     reason = request.args.get("reason", "")
-    return render_template("upgrade.html", reason=reason)
+    paddle = checkout_config()
+    response = make_response(render_template("upgrade.html", reason=reason, paddle=paddle))
+    if paddle:
+        response.headers["Content-Security-Policy"] = CHECKOUT_CSP
+    return response
 
 
 @bp.post("/billing/redeem")

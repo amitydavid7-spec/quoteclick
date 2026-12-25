@@ -5,123 +5,62 @@
 {% block page_id %}upgrade{% endblock %}
 
 {% block app_content %}
-<header class="page-head">
-  <div class="page-head-copy">
-    <span class="eyebrow">מנוי QuoteClick Pro</span>
-    {% if user_is_pro %}
-      <h1>המנוי שלכם פעיל</h1>
-      <p>אתם במסלול Pro ויכולים ליצור הצעות מחיר ללא הגבלה, לשלוח ללקוחות ולקבל חתימות דיגיטליות.</p>
-    {% else %}
-      <h1>כוח בלתי מוגבל להצעות המחיר שלכם</h1>
-      <p>נמאס לעצור באמצע? שדרגו ל-Pro ב-49 ₪ לחודש, המשיכו ליצור הצעות בלי לספור, ושמרו על כל מה שכבר בניתם.</p>
-    {% endif %}
-  </div>
-  <div class="page-head-actions">
-    <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline">{{ icon('arrow-right', 17) }} חזרה ללוח הבקרה</a>
-  </div>
-</header>
+<div class="up">
+  <header class="up-head">
+    <h1>{{ 'המנוי שלי' if user_is_pro else 'שדרוג ל-Pro' }}</h1>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('main.dashboard') }}">{{ icon('arrow-right', 16) }} לוח הבקרה</a>
+  </header>
 
-{% if reason == 'limit' and not user_is_pro %}
-  <div class="limit-alert" role="status">
-    <span class="limit-alert-icon">{{ icon('lock', 20) }}</span>
-    <div><strong>הגעתם למכסת 2 ההצעות החינמיות.</strong><span>ההצעות שיצרתם נשמרות במלואן. כדי ליצור הצעה חדשה, השלימו תשלום חיצוני או הזינו קוד קופון.</span></div>
-  </div>
-{% endif %}
+  {% if request.args.get('paid') == '1' and not user_is_pro %}
+    <p class="up-note" role="status">התשלום התקבל. המנוי נפתח בדרך כלל תוך דקה, רעננו את הדף.</p>
+  {% endif %}
+  {% if reason == 'limit' and not user_is_pro %}
+    <p class="up-note" role="status"><strong>הגעתם למכסת 2 ההצעות החינמיות.</strong> ההצעות שיצרתם נשמרות. שדרגו כדי ליצור הצעות חדשות.</p>
+  {% endif %}
 
-{% if user_is_pro %}
-  <section class="pro-active-card" aria-labelledby="proActiveTitle">
-    <div class="pro-active-glow"></div>
-    <div class="pro-active-main">
-      <span class="pro-crown">{{ icon('crown', 30) }}</span>
-      <div>
-        <span class="eyebrow eyebrow-light">Pro · המסלול המלא</span>
-        <h2 id="proActiveTitle">מנוי Pro פעיל</h2>
-        <p>{% if pro_until_display %}המנוי בתוקף עד <strong>{{ pro_until_display }}</strong>.{% else %}המנוי פעיל ללא הגבלת זמן.{% endif %} אפשר ליצור כמה הצעות מחיר שרוצים — בלי מכסה ובלי הפתעות.</p>
-        <div class="pro-active-actions">
-          <a class="btn btn-gold btn-lg" href="{{ url_for('quotes.new_quote') }}">{{ icon('plus', 18) }} הצעה חדשה</a>
-          <a class="btn btn-ghost-light btn-lg" href="{{ url_for('main.dashboard') }}">לוח הבקרה</a>
-        </div>
-      </div>
-    </div>
-    <ul class="pro-active-points">
-      <li>{{ icon('check-circle', 18) }} הצעות ללא הגבלה</li>
-      <li>{{ icon('check-circle', 18) }} שליחה בוואטסאפ וקישור ללקוח</li>
-      <li>{{ icon('check-circle', 18) }} חתימה דיגיטלית ושמירת היסטוריה</li>
-    </ul>
-  </section>
-{% else %}
-  <div class="upgrade-grid">
-    <section class="pro-card" aria-labelledby="proPlanTitle">
-      <div class="pro-card-glow"></div>
-      <span class="price-ribbon price-ribbon-gold">{{ icon('crown', 15) }} השדרוג המשתלם</span>
-      <div class="pro-card-head">
-        <span class="eyebrow eyebrow-light">QuoteClick Pro</span>
-        <h2 id="proPlanTitle">כל ההצעות. בלי לספור.</h2>
-        <div class="pro-price">
-          <strong>₪{{ pro_price }}</strong>
-          <span>לחודש<br>מנוי חודשי</span>
-        </div>
-      </div>
-      <ul class="pro-features">
-        <li>{{ icon('check', 18) }} <span><strong>הצעות מחיר ללא הגבלה</strong> — צרו כמה הצעות שצריך, מתי שצריך</span></li>
-        <li>{{ icon('check', 18) }} <span>כל הכלים של המסלול החינמי: פירוט פריטים, תיאור חופשי וניסוח אוטומטי</span></li>
-        <li>{{ icon('check', 18) }} <span>מע״מ 18% מחושב אוטומטית, PDF מעוצב ושליחה בוואטסאפ</span></li>
-        <li>{{ icon('check', 18) }} <span>חתימה דיגיטלית של הלקוח מהטלפון, ועדכון סטטוס בלוח הבקרה</span></li>
-        <li>{{ icon('check', 18) }} <span>פתיחה מיידית עם קוד קופון לאחר השלמת התשלום</span></li>
-      </ul>
-      <div class="pro-card-cta">
-        {% if payment_url %}
-          <a class="btn btn-gold btn-lg btn-block" href="{{ payment_url }}" target="_blank" rel="noopener noreferrer">מעבר לתשלום חיצוני מאובטח {{ icon('arrow-up-left', 18) }}</a>
-        {% else %}
-          <button type="button" class="btn btn-gold btn-lg btn-block" disabled>קישור התשלום טרם הוגדר</button>
-        {% endif %}
-        <p class="pro-card-note">{{ icon('shield', 15) }} התשלום מתבצע באתר חיצוני. לאחר התשלום תקבלו קוד קופון לפתיחה מיידית של המנוי.</p>
-      </div>
+  {% if user_is_pro %}
+    <section class="up-plan">
+      <h2>מנוי Pro פעיל</h2>
+      <p>{% if pro_until_display %}בתוקף עד <strong>{{ pro_until_display }}</strong>.{% else %}ללא הגבלת זמן.{% endif %} אפשר ליצור הצעות ללא הגבלה.</p>
+      <a class="btn btn-gold btn-lg btn-block" href="{{ url_for('quotes.new_quote') }}">{{ icon('plus', 18) }} הצעה חדשה</a>
+      <p class="up-small">לניהול או ביטול מנוי בתשלום: הקישור בקבלה מ-Paddle, או <a href="https://paddle.net" rel="noopener" target="_blank">paddle.net</a>.</p>
     </section>
-
-    <aside class="coupon-card" id="coupon" aria-labelledby="couponTitle">
-      <span class="coupon-icon">{{ icon('ticket', 26) }}</span>
-      <h2 id="couponTitle">יש לכם קוד קופון?</h2>
-      <p>הזינו את הקוד שקיבלתם לאחר התשלום, והמנוי ייפתח מיד — בלי לחכות לאישור ידני.</p>
-      <form method="post" action="{{ url_for('billing.redeem') }}" class="coupon-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label for="couponCode">קוד קופון</label>
-        <input type="text" id="couponCode" name="code" class="coupon-input" placeholder="PRO-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required>
-        <button type="submit" class="btn btn-dark btn-lg btn-block">מימוש הקוד ופתיחת Pro {{ icon('arrow-left', 18) }}</button>
-      </form>
-      <ul class="coupon-points">
-        <li>{{ icon('check', 14) }} פתיחה מיידית של המנוי</li>
-        <li>{{ icon('check', 14) }} הקוד ניתן למימוש פעם אחת לכל משתמש</li>
-        <li>{{ icon('check', 14) }} ההצעות והחתימות הקיימות נשמרות</li>
+  {% else %}
+    <section class="up-plan">
+      <h2>Pro</h2>
+      <p class="up-price"><strong>₪{{ pro_price }}</strong><span>לחודש · <bdi dir="ltr">$14/mo</bdi></span></p>
+      <ul>
+        <li>{{ icon('check', 18) }} הצעות מחיר ללא הגבלה</li>
+        <li>{{ icon('check', 18) }} PDF, שליחה בוואטסאפ וקישור ללקוח</li>
+        <li>{{ icon('check', 18) }} חתימה דיגיטלית מהטלפון של הלקוח</li>
+        <li>{{ icon('check', 18) }} ביטול בכל עת</li>
       </ul>
-    </aside>
-  </div>
-{% endif %}
+      {% if paddle %}
+        <button type="button" id="paddleBtn" class="btn btn-gold btn-lg btn-block" disabled data-token="{{ paddle.token }}" data-price="{{ paddle.price }}" data-email="{{ current_user.email }}" data-uid="{{ current_user.id }}">שדרוג ל-Pro</button>
+      {% elif payment_url %}
+        <a class="btn btn-gold btn-lg btn-block" href="{{ payment_url }}" target="_blank" rel="noopener noreferrer">מעבר לתשלום מאובטח</a>
+      {% else %}
+        <button type="button" class="btn btn-gold btn-lg btn-block" disabled>התשלום עדיין לא זמין</button>
+      {% endif %}
+      <p class="up-small">התשלום מעובד על ידי Paddle.com. בלחיצה אתם מאשרים את <a href="{{ url_for('main.terms') }}">תנאי השימוש</a> ואת <a href="{{ url_for('main.refund') }}">מדיניות ההחזרים</a>.</p>
+    </section>
+  {% endif %}
 
-{% if user_is_pro %}
-  <div class="upgrade-grid upgrade-grid-single">
-    <aside class="coupon-card" id="coupon" aria-labelledby="couponTitle">
-      <span class="coupon-icon">{{ icon('ticket', 26) }}</span>
-      <h2 id="couponTitle">רוצים להאריך את המנוי?</h2>
-      <p>אפשר לממש קוד קופון נוסף בכל עת. ימי Pro יתווספו למועד סיום המנוי הנוכחי.</p>
-      <form method="post" action="{{ url_for('billing.redeem') }}" class="coupon-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label for="couponCode">קוד קופון</label>
-        <input type="text" id="couponCode" name="code" class="coupon-input" placeholder="PRO-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required>
-        <button type="submit" class="btn btn-dark btn-lg btn-block">מימוש הקוד {{ icon('arrow-left', 18) }}</button>
-      </form>
-    </aside>
-    <div class="upgrade-info-grid">
-      <article class="info-tile"><span>{{ icon('shield', 21) }}</span><h3>התשלום מאובטח</h3><p>העסקה מתבצעת בדף תשלום חיצוני של ספק הסליקה, ואנחנו לא רואים את פרטי הכרטיס שלכם.</p></article>
-      <article class="info-tile"><span>{{ icon('clock', 21) }}</span><h3>מנוי חודשי</h3><p>המנוי מתחדש מדי חודש בעלות 49 ₪. בסיום התקופה אפשר לחדש עם קוד קופון חדש.</p></article>
-      <article class="info-tile"><span>{{ icon('files', 21) }}</span><h3>הכל נשמר</h3><p>גם אם המנוי מסתיים, ההצעות, החתימות והקישורים שלכם נשארים זמינים בחשבון.</p></article>
-    </div>
-  </div>
-{% else %}
-  <section class="upgrade-info-grid upgrade-info-row" aria-label="מידע נוסף על המנוי">
-    <article class="info-tile"><span>{{ icon('shield', 21) }}</span><h3>תשלום חיצוני ומאובטח</h3><p>התשלום מתבצע באתר סליקה חיצוני. לאחר השלמתו תקבלו קוד קופון להזנה במסך הזה.</p></article>
-    <article class="info-tile"><span>{{ icon('clock', 21) }}</span><h3>מה קורה אחרי 2 ההצעות?</h3><p>אחרי מיצוי מכסת החינם לא ניתן ליצור הצעות חדשות, אבל כל ההצעות הקיימות ממשיכות לעבוד כרגיל.</p></article>
-    <article class="info-tile"><span>{{ icon('files', 21) }}</span><h3>ההצעות שלכם נשמרות</h3><p>הן נשארות בחשבון גם לפני השדרוג וגם אחריו — עם החתימות, הקישורים והסטטוסים שלהן.</p></article>
+  <section class="up-coupon" id="coupon">
+    <h2>יש לכם קוד קופון?</h2>
+    <form method="post" action="{{ url_for('billing.redeem') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="sr-only" for="couponCode">קוד קופון</label>
+      <input type="text" id="couponCode" name="code" placeholder="PRO-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required>
+      <button type="submit" class="btn btn-outline">מימוש הקוד</button>
+    </form>
   </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if paddle and not user_is_pro %}
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script src="{{ url_for('static', filename='js/paddle-checkout.js') }}"></script>
 {% endif %}
 {% endblock %}

@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import get_db
 from helpers import now_iso, safe_next_url
-from security import rotate_csrf_token
+from security import client_ip, rate_limited, rotate_csrf_token
 
 bp = Blueprint("auth", __name__)
 
@@ -24,8 +24,7 @@ _FAILURE_WINDOW = 300
 
 
 def _login_key(email: str) -> str:
-    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
-    return f"{ip}:{email.lower()}"
+    return f"{client_ip()}:{email.lower()}"
 
 
 def _too_many_failures(key: str) -> bool:
@@ -60,6 +59,10 @@ def register():
         password = request.form.get("password", "")
         password_confirm = request.form.get("password_confirm", "")
 
+        if (rate_limited("register-ip", client_ip(), 10, 3600)
+                or rate_limited("register-all", "*", 100, 3600)):
+            return render_template("auth/register.html", form=form, next=request.args.get("next", ""),
+                                   error="יותר מדי ניסיונות הרשמה. נסו שוב בעוד שעה."), 429
         if len(form["full_name"]) > 0 and len(form["full_name"]) < 2:
             error = "השם המלא קצר מדי."
         elif not EMAIL_RE.match(form["email"]) or len(form["email"]) > 254:
@@ -106,7 +109,8 @@ def login():
         password = request.form.get("password", "")
         key = _login_key(email)
 
-        if _too_many_failures(key):
+        if (_too_many_failures(key) or rate_limited("login-ip", client_ip(), 50, 900)
+                or rate_limited("login-email", email, 30, 900)):
             error = "יותר מדי ניסיונות התחברות. המתינו חמש דקות ונסו שוב."
         elif not email or not password:
             error = "יש להזין אימייל וסיסמה."

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import hmac
+import os
 import secrets
+import threading
+import time
 from functools import wraps
 
 from flask import abort, current_app, flash, g, jsonify, redirect, request, session, url_for
@@ -27,6 +30,8 @@ def rotate_csrf_token() -> str:
 def csrf_protect():
     """Validate the CSRF token on every state-changing request."""
     if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
+        return None
+    if request.path == "/paddle/webhook":  # HMAC verified
         return None
     expected = session.get("_csrf")
     provided = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token")
@@ -71,3 +76,35 @@ def require_quote_creation_allowed(view):
 
 def redirect_next(target: str | None):
     return redirect(safe_next_url(target))
+
+
+# ---------- Rate limiting (in memory, single process) ----------
+_RATE_LOCK = threading.Lock()
+
+
+def client_ip() -> str:
+    chain = [p.strip() for p in request.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+    if os.getenv("RENDER"):
+        cf = request.headers.get("CF-Connecting-IP", "").strip()
+        if cf or chain:
+            return cf or chain[0]
+    hops = int(os.getenv("TRUSTED_PROXY_HOPS", "0") or 0)
+    if hops and len(chain) >= hops:
+        return chain[-hops]
+    return request.remote_addr or "unknown"
+
+
+def rate_limited(bucket: str, key: str, limit: int, window: int) -> bool:
+    """Record an attempt and return True when the limit is already used up."""
+    now = time.time()
+    with _RATE_LOCK:
+        store = current_app.extensions.setdefault("rate_limit", {})
+        if len(store) > 10000:
+            for k in [k for k, v in store.items() if not v or now - v[-1] > 3600]:
+                del store[k]
+        hits = [t for t in store.get((bucket, key), []) if now - t < window]
+        blocked = len(hits) >= limit
+        if not blocked:
+            hits.append(now)
+        store[(bucket, key)] = hits
+    return blocked
